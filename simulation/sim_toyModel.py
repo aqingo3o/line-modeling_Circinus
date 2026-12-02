@@ -12,7 +12,7 @@ from matplotlib import pyplot as plt
 
 # -------------------- Basical Variables -------------------- #
 projectRoot = '/Users/aqing/Documents/1004/line-modeling_Circinus' # feifei
-resultPath = f'{projectRoot}/products/fittingResult_resolved'
+toyPath = f'{projectRoot}/data/sim_model_toy'
 
 # --------------------- Manual Setting ---------------------- #
 mode = 'resolved' # ['resolve', '165hco+']
@@ -59,7 +59,6 @@ b = np.arctan(pitch) # tan(pitch) = b
 a = 10 # 痾就是當 r = a 時, thata = 0, 總之就是控制整個圖形的平面旋轉...隨便設一個
 arm_width = 30 # unit: pix
 
-
 # ---------------------- Auto Setting ----------------------- #
 # data_shape
 if mode =='resolved':
@@ -68,6 +67,8 @@ if mode =='resolved':
 elif mode == '165hco+':
     regridPath = f'{projectRoot}/data/regrid_map_with-hco+'
     data_shape = np.load(f'{regridPath}/mom0_co-10_smooth1.65as_5.0sigma_regrid.npy').shape
+
+data_shape = (200, 200)
 
 # pixel coordinate
 ny, nx = data_shape[0], data_shape[1] # order not sure QQ
@@ -117,7 +118,15 @@ for mitem in model_item:
     c = phy_info[mitem]["model range"][1]
     phy_info[mitem]["Spiral model"] = Gmodel(Spiral, e, c)
 
-# ------------------------ Figures -------------------------- #
+# --------------------- Save Model Data --------------------- #
+Ganswer = np.stack([phy_info[m]["Gaussian model"] for m in model_item], axis=-1)
+Sanswer = np.stack([phy_info[m]["Spiral model"] for m in model_item], axis=-1)
+
+np.save(f'{toyPath}/sim_toyModel_Gaussian.npy', Ganswer)
+np.save(f'{toyPath}/sim_toyModel_Spiral.npy', Sanswer)
+print('Toy models are saved.')
+
+# ------------------------- Figures ------------------------- #
 # Gaussian model figure
 plt.figure(0)
 # figure from `fit_resultMap_pix.py`
